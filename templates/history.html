@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Analysis history · LegalLens AI{% endblock %}
+{% block page_title %}Analysis history{% endblock %}
+{% block content %}
+<section class="panel recent-panel"><div class="section-heading"><div><span class="eyebrow">WORKSPACE ARCHIVE</span><h2>All analyzed contracts</h2></div><a class="btn btn-primary" href="{{ url_for('index') }}">+ New analysis</a></div>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Contract</th><th>Type</th><th>Analyzed</th><th>Risk score</th><th>Level</th><th>Report</th></tr></thead><tbody>{% for row in rows %}<tr><td><a class="text-link" href="{{ url_for('results', analysis_id=row.id) }}">{{ row.filename }}</a></td><td>{{ row.contract_type }}</td><td>{{ row.created_at|pretty_date }}</td><td>{{ row.risk_score }}/100</td><td><span class="risk-badge {{ row.risk_level|lower }}">{{ row.risk_level }}</span></td><td><a class="text-link" href="{{ url_for('report', analysis_id=row.id) }}">PDF ↓</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span>◷</span><strong>No history yet</strong><p>Upload your first contract to create an analysis record.</p></div>{% endif %}
+</section>
+{% endblock %}

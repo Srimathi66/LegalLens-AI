@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Analysis results · LegalLens AI{% endblock %}
+{% block page_title %}Contract analysis results{% endblock %}
+{% block content %}
+<div class="result-heading"><div><a class="back-link" href="{{ url_for('index') }}">← Dashboard</a><h2>{{ row.filename }}</h2><p>{{ row.contract_type }} · Analyzed {{ row.created_at|pretty_date }}</p></div><a class="btn btn-primary" href="{{ url_for('report', analysis_id=row.id) }}">↓ Download PDF report</a></div>
+<section class="stats-grid result-stats">
+  <div class="stat-card"><span>Heuristic risk score</span><strong>{{ result.risk_score }}<em>/100</em></strong><small>Rule-based screening score</small></div>
+  <div class="stat-card"><span>Clause snippets</span><strong>{{ result.clause_count }}</strong><small>Detected by keyword patterns</small></div>
+  <div class="stat-card"><span>Words analyzed</span><strong>{{ result.word_count }}</strong><small>Extracted document text</small></div>
+</section>
+<div class="content-grid result-grid">
+  <section class="panel"><div class="section-heading"><div><span class="eyebrow">RISK SCREENING</span><h2>Potential review flags</h2></div><span class="risk-badge {{ result.risk_level|lower }}">{{ result.risk_level }} risk</span></div>
+  {% if result.risks %}<div class="risk-list">{% for risk in result.risks %}<article class="risk-item"><div class="risk-item-top"><span class="risk-badge {{ risk.severity|lower }}">{{ risk.severity }}</span><strong>{{ risk.title }}</strong></div><p>{{ risk.reason }}</p><details><summary>View evidence</summary><blockquote>{{ risk.evidence }}</blockquote></details></article>{% endfor %}</div>
+  {% else %}<p>No flags were raised by the configured rules. This does not establish that the contract is risk-free.</p>{% endif %}</section>
+  <section class="panel"><span class="eyebrow">DOCUMENT FACTS</span><h2>Dates & amounts</h2><h3>Dates detected</h3>{% if result.dates %}<div class="chip-list">{% for date in result.dates %}<span class="data-chip">{{ date }}</span>{% endfor %}</div>{% else %}<p class="muted">No dates detected.</p>{% endif %}
+  <h3>Amounts detected</h3>{% if result.amounts %}<div class="chip-list">{% for amount in result.amounts %}<span class="data-chip">{{ amount }}</span>{% endfor %}</div>{% else %}<p class="muted">No monetary amounts detected.</p>{% endif %}
+  <h3>Governing law</h3><p>{{ "A governing-law phrase was detected." if result.governing_law_found else "No governing-law phrase was detected by the scan." }}</p>
+  <h3>Parties (pattern-based)</h3>{% if result.parties %}<ul>{% for party in result.parties %}<li>{{ party }}</li>{% endfor %}</ul>{% else %}<p class="muted">No party pair detected.</p>{% endif %}</section>
+</div>
+<section class="panel"><div class="section-heading"><div><span class="eyebrow">CLAUSE LIBRARY</span><h2>Detected clauses</h2></div></div>
+{% if result.clauses %}<div class="clause-grid">{% for clause in result.clauses %}<article class="clause-card"><div class="clause-card-head"><strong>{{ clause.type }}</strong><span>{{ clause.count }} found</span></div>{% for snippet in clause.snippets %}<details class="snippet"><summary>Read clause {{ loop.index }}</summary><p>{{ snippet }}</p></details>{% endfor %}</article>{% endfor %}</div>{% else %}<p class="muted">No supported clause patterns were detected.</p>{% endif %}</section>
+<section class="content-grid">
+  <section class="panel"><span class="eyebrow">OBLIGATION TRACKER</span><h2>Potential obligations</h2>{% if result.obligations %}<ul class="obligation-list">{% for obligation in result.obligations %}<li>{{ obligation }}</li>{% endfor %}</ul>{% else %}<p class="muted">No obligation trigger phrases were detected.</p>{% endif %}</section>
+  <section class="panel assistant-panel"><span class="eyebrow">CONTRACT Q&A</span><h2>Ask this contract</h2><p class="muted">Retrieves relevant passages using text similarity. It does not generate legal advice.</p><form id="ask-form" data-url="{{ url_for('ask', analysis_id=row.id) }}"><input id="question" type="text" placeholder="e.g. What does termination say?" required><button class="btn btn-primary" type="submit">Ask</button></form><div id="answer-box" class="answer-box" aria-live="polite">Your answer and supporting passages will appear here.</div></section>
+</section>
+<div class="disclaimer">Important: {{ result.disclaimer }}</div>
+{% endblock %}
+{% block scripts %}<script>
+const form = document.getElementById("ask-form");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const box = document.getElementById("answer-box");
+  box.textContent = "Searching contract passages…";
+  try {
+    const response = await fetch(form.dataset.url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question:document.getElementById("question").value})});
+    const data = await response.json();
+    box.replaceChildren();
+    const p = document.createElement("p"); p.textContent = data.answer || data.error || "No answer returned."; box.appendChild(p);
+    (data.evidence || []).forEach(item => { const q = document.createElement("blockquote"); q.textContent = item.text + " (match: " + item.similarity + "%)"; box.appendChild(q); });
+  } catch (err) { box.textContent = "Could not contact the analysis service. Please try again."; }
+});
+</script>{% endblock %}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LegalLens AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">L</span><span>LegalLens <small>AI CONTRACT INTELLIGENCE</small></span></a>
+      <nav>
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">▦ <span>Dashboard</span></a>
+        <a href="{{ url_for('compare') }}" class="{% if request.endpoint == 'compare' %}active{% endif %}">⇄ <span>Compare contracts</span></a>
+        <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}">◷ <span>Analysis history</span></a>
+      </nav>
+      <div class="sidebar-note"><strong>Prototype notice</strong><p>Automated screening supports human review. It does not replace legal advice.</p></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div><span class="eyebrow">LEGAL DOCUMENT INTELLIGENCE</span><h1>{% block page_title %}Dashboard{% endblock %}</h1></div><span class="user-chip">AI</span></header>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-list">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer>LegalLens AI · NLP-assisted contract screening · Review every result before relying on it.</footer>
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

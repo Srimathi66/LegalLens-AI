@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · LegalLens AI{% endblock %}
+{% block page_title %}Contract intelligence dashboard{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div><span class="pill">WORKSPACE OVERVIEW</span><h2>Understand contracts with clarity.</h2><p>Upload a document to extract clauses, identify review flags, and organize important dates and obligations.</p></div>
+  <div class="welcome-icon">§</div>
+</section>
+<section class="stats-grid">
+  <div class="stat-card"><span>Total analyses</span><strong>{{ total }}</strong><small>Contracts processed</small></div>
+  <div class="stat-card"><span>High-risk flags</span><strong>{{ high }}</strong><small>Analyses rated high</small></div>
+  <div class="stat-card"><span>Medium-risk flags</span><strong>{{ medium }}</strong><small>Analyses rated medium</small></div>
+</section>
+<section class="content-grid">
+  <div class="panel upload-panel">
+    <div class="section-heading"><div><span class="eyebrow">START AN ANALYSIS</span><h2>Upload a contract</h2></div><span class="step-tag">01 / ANALYZE</span></div>
+    <form action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" id="upload-form">
+      <label class="dropzone" for="contract-file"><span class="upload-icon">↑</span><strong id="file-label">Choose a contract file</strong><span>PDF, DOCX, or TXT · Maximum 15 MB</span><input id="contract-file" type="file" name="contract" accept=".pdf,.docx,.txt" required></label>
+      <label class="field-label" for="contract-type">Contract type</label>
+      <select name="contract_type" id="contract-type">
+        <option>General Agreement</option><option>NDA</option><option>Master Services Agreement</option><option>Service Level Agreement</option><option>Lease Agreement</option><option>Employment Agreement</option><option>Vendor Agreement</option>
+      </select>
+      <button class="btn btn-primary btn-full" type="submit">Analyze contract <span>→</span></button>
+    </form>
+    <div class="feature-row"><span>✓ Clause extraction</span><span>✓ Risk flags</span><span>✓ PDF report</span></div>
+  </div>
+  <div class="panel guide-panel">
+    <span class="eyebrow">ANALYSIS PIPELINE</span><h2>What happens next?</h2>
+    <div class="pipeline">
+      <div class="pipeline-step"><span>1</span><div><strong>Text extraction</strong><p>Read the document and prepare text for analysis.</p></div></div>
+      <div class="pipeline-step"><span>2</span><div><strong>Clause detection</strong><p>Find confidentiality, payment, termination, and other provisions.</p></div></div>
+      <div class="pipeline-step"><span>3</span><div><strong>Risk screening</strong><p>Apply transparent rules and explain review flags.</p></div></div>
+      <div class="pipeline-step"><span>4</span><div><strong>Report generation</strong><p>View results and download a shareable report.</p></div></div>
+    </div>
+  </div>
+</section>
+<section class="panel recent-panel">
+  <div class="section-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Recent analyses</h2></div><a class="text-link" href="{{ url_for('history') }}">View all →</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table><thead><tr><th>Contract</th><th>Type</th><th>Date</th><th>Risk score</th><th>Level</th><th></th></tr></thead><tbody>
+  {% for item in recent %}<tr><td><strong>{{ item.filename }}</strong></td><td>{{ item.contract_type }}</td><td>{{ item.created_at|pretty_date }}</td><td>{{ item.risk_score }}/100</td><td><span class="risk-badge {{ item.risk_level|lower }}">{{ item.risk_level }}</span></td><td><a class="text-link" href="{{ url_for('results', analysis_id=item.id) }}">Open</a></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span>▤</span><strong>No contracts analyzed yet</strong><p>Your analysis history will appear here after your first upload.</p></div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+const input = document.getElementById("contract-file");
+input.addEventListener("change", () => { document.getElementById("file-label").textContent = input.files.length ? input.files[0].name : "Choose a contract file"; });
+</script>{% endblock %}

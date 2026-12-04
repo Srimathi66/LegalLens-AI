@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Compare contracts · LegalLens AI{% endblock %}
+{% block page_title %}Compare contracts{% endblock %}
+{% block content %}
+<section class="panel compare-upload"><span class="eyebrow">SIDE-BY-SIDE REVIEW</span><h2>Compare two documents</h2><p class="muted">TF-IDF similarity can surface related passages. It does not determine whether two clauses have the same legal effect.</p>
+<form method="post" enctype="multipart/form-data" class="compare-form">
+  <label class="file-field"><strong>Contract A</strong><input type="file" name="contract_a" accept=".pdf,.docx,.txt" required><span>PDF, DOCX, TXT</span></label>
+  <label class="file-field"><strong>Contract B</strong><input type="file" name="contract_b" accept=".pdf,.docx,.txt" required><span>PDF, DOCX, TXT</span></label>
+  <button class="btn btn-primary btn-full" type="submit">Compare documents →</button>
+</form></section>
+{% if comparison %}
+<section class="stats-grid"><div class="stat-card"><span>Overall text similarity</span><strong>{{ comparison.similarity }}<em>%</em></strong><small>TF-IDF cosine similarity</small></div><div class="stat-card"><span>Matched passages</span><strong>{{ comparison.pairs|length }}</strong><small>Potentially related sentence pairs</small></div><div class="stat-card"><span>Unique passages</span><strong>{{ comparison.unique_a|length + comparison.unique_b|length }}</strong><small>Low-similarity snippets surfaced</small></div></section>
+<section class="panel"><div class="section-heading"><div><span class="eyebrow">MATCHED PROVISIONS</span><h2>Similar passages</h2></div></div>
+{% if comparison.pairs %}<div class="comparison-list">{% for pair in comparison.pairs %}<article class="comparison-item"><div class="comparison-meta"><span>{{ pair.match }}</span><strong>{{ pair.similarity }}% similarity</strong></div><div class="comparison-columns"><div><small>{{ comparison.name_a }}</small><p>{{ pair.a }}</p></div><div><small>{{ comparison.name_b }}</small><p>{{ pair.b }}</p></div></div></article>{% endfor %}</div>{% else %}<p>No sufficiently similar passages were detected.</p>{% endif %}</section>
+<div class="content-grid"><section class="panel"><h2>Passages unique to A</h2>{% for s in comparison.unique_a %}<p class="unique-snippet">{{ s }}</p>{% else %}<p class="muted">No unique passages surfaced.</p>{% endfor %}</section><section class="panel"><h2>Passages unique to B</h2>{% for s in comparison.unique_b %}<p class="unique-snippet">{{ s }}</p>{% else %}<p class="muted">No unique passages surfaced.</p>{% endfor %}</section></div>
+<div class="disclaimer">Similarity is a text-matching signal, not a legal equivalence or contradiction judgment. Human review is required.</div>
+{% endif %}
+{% endblock %}
