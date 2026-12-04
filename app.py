@@ -43,6 +43,7 @@ def init_db():
             )
         """)
 
+init_db()
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -179,7 +180,5 @@ def too_large(_error):
     flash("File is too large. Maximum upload size is 15 MB.", "error")
     return redirect(url_for("index"))
 
-
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
